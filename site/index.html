@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>compute — browser CPU &amp; GPU benchmark</title>
+<meta name="description" content="CPU, memory, WebAssembly SIMD, WebGPU and WebGL2 benchmark for Safari, with a public leaderboard.">
+<link rel="stylesheet" href="style.css?v=__V__">
+<script type="module" src="app.js?v=__V__"></script>
+</head>
+<body>
+<header>
+  <h1>compute<span class="dot">.</span></h1>
+  <p class="tag">CPU &amp; GPU benchmark for Safari — runs entirely in your browser.</p>
+</header>
+<main>
+  <section class="panel">
+    <p id="env" class="muted">…</p>
+    <p id="gpuinfo" class="muted small">…</p>
+    <p id="not-safari" class="note" hidden>Made for Safari (macOS, iPhone, iPad). Other browsers work, but scores are not directly comparable.</p>
+
+    <fieldset id="tests">
+      <legend>Tests</legend>
+      <label><input type="checkbox" value="cpu_single" checked> CPU single-core</label>
+      <label><input type="checkbox" value="cpu_multi" checked> CPU multi-core</label>
+      <label><input type="checkbox" value="memory" checked> Memory bandwidth</label>
+      <label><input type="checkbox" value="wasm" checked> WebAssembly SIMD</label>
+      <label><input type="checkbox" value="gpu" checked> GPU (WebGPU + WebGL2)</label>
+      <label class="threads">Threads <input id="threads" type="number" min="1" max="64" inputmode="numeric" placeholder="auto"></label>
+    </fieldset>
+    <div class="duration">
+      <label for="duration">Test time</label>
+      <input id="duration" type="range" min="30" max="300" step="30" value="30">
+      <output id="duration-label" for="duration">30 s</output>
+    </div>
+    <div class="form who">
+      <label>Name on leaderboard <input id="name" maxlength="24" placeholder="anonymous" autocomplete="nickname"></label>
+      <label>Device <input id="device" maxlength="60" placeholder="e.g. MacBook Pro M3 Max"></label>
+      <label class="check"><input id="autosubmit" type="checkbox" checked> Submit to leaderboard automatically</label>
+    </div>
+    <p class="small muted">Single-core is measured for at most 30 s; the rest of a longer run goes to multi-core. 30 s shows burst speed. Longer runs show sustained speed after heat throttling (iPhone, iPad, fanless MacBook Air). Plug in, close other tabs, and keep this tab in front with the screen on. If the tab is hidden during the run, the result can't be submitted.</p>
+    <button id="run" type="button">Run benchmark</button>
+    <span id="status" class="muted"></span>
+    <div id="runbar-wrap" class="bar runbar" hidden><div id="runbar" class="fill"></div></div>
+
+    <div id="progress"></div>
+    <div id="summary"></div>
+
+    <div id="submit-box" hidden>
+      <h3>Leaderboard</h3>
+      <p id="submit-msg" class="small muted"></p>
+      <button id="submit" type="button" hidden>Submit to leaderboard</button>
+      <p class="small muted">Saved: name, device, browser, GPU name, core count, scores and your user-agent. Not saved: your IP address.</p>
+    </div>
+  </section>
+
+  <section class="panel" id="history-wrap" hidden>
+    <h2>Your recent runs <span class="small muted">(this browser only)</span></h2>
+    <ol id="history"></ol>
+  </section>
+
+  <section class="panel">
+    <h2>Leaderboard <span id="board-total" class="small muted"></span></h2>
+    <div class="filters">
+      <input id="filter" type="search" placeholder="Filter by device or GPU (e.g. iPhone, M3)">
+      <select id="dur-filter" aria-label="Test time">
+        <option value="">Any test time</option>
+        <option value="30">30 s</option><option value="60">1 min</option><option value="90">1 min 30 s</option>
+        <option value="120">2 min</option><option value="150">2 min 30 s</option><option value="180">3 min</option>
+        <option value="210">3 min 30 s</option><option value="240">4 min</option><option value="270">4 min 30 s</option>
+        <option value="300">5 min</option>
+      </select>
+    </div>
+    <div class="tablewrap">
+    <table id="board">
+      <thead><tr>
+        <th>#</th><th>Name</th><th>Device</th><th class="hide-s">Browser</th><th class="hide-s">GPU</th><th class="hide-s">Threads</th>
+        <th data-sort="overall">Overall</th><th class="hide-xs" data-sort="cpu_single">CPU 1</th><th class="hide-xs" data-sort="cpu_multi">CPU n</th>
+        <th class="hide-xs" data-sort="memory">Mem</th><th class="hide-xs" data-sort="wasm">WASM</th><th class="hide-xs" data-sort="gpu">GPU</th><th class="hide-xs">Time</th><th class="hide-s">Date</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="panel small">
+    <h2>What it measures</h2>
+    <ul>
+      <li><b>CPU single-core</b> — integer (xorshift), float (Mandelbrot), SHA-256 and sorting, in one Web Worker.</li>
+      <li><b>CPU multi-core</b> — the same four tests in one Worker per thread at once. Threads are found automatically (Safari hides the real core count).</li>
+      <li><b>Memory</b> — write, read and copy of 32 MB typed arrays.</li>
+      <li><b>WebAssembly SIMD</b> — f32x4 multiply-add throughput (scalar shown for comparison).</li>
+      <li><b>GPU</b> — WebGPU FMA peak and 1024×1024 matrix multiply (Safari 26+), WebGL2 shader ALU and fill rate.</li>
+    </ul>
+    <p>Each score is the geometric mean of measured ÷ reference × 1000, against fixed reference values, so 2000 is twice as fast as 1000. References never change, so old and new runs stay comparable. Overall is the geometric mean of the categories you ran.</p>
+  </section>
+</main>
+<footer class="small muted">compute — runs entirely in your browser; only submitted scores leave it.</footer>
+</body>
+</html>
